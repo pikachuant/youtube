@@ -1,37 +1,60 @@
-import React, { Children, createContext, useContext, useEffect, useState } from 'react'
+import { createContext, useContext, useEffect, useRef, useState } from 'react'
 
 
 const Authcontext=createContext()
 
 export function AuthProvider({children}) {
-  const [user,setUser]=useState(null)
+  const [user,setCurrentUser]=useState(null)
   const [loading,setLoading]=useState(true)
+  const [sessionError,setSessionError]=useState(false)
+  const [retryCount,setRetryCount]=useState(0)
+  const sessionRequest=useRef(null)
+
+  function setUser(nextUser) {
+    sessionRequest.current?.abort()
+    setCurrentUser(nextUser)
+    setSessionError(false)
+    setLoading(false)
+  }
+
+  function retrySession() {
+    setSessionError(false)
+    setLoading(true)
+    setRetryCount(count=>count+1)
+  }
 
   useEffect(()=>{
+    const controller=new AbortController()
+    sessionRequest.current=controller
     const checkUser=async function(){
       try {
         const response=await fetch("https://antonpklive.online/v1/api/user/getuser",
           {
             method:"POST",
-            credentials:"include"
+            credentials:"include",
+            signal:controller.signal
           }
         )
-        const data=await response.json()
-
-        if(response.ok){
-          setUser(data.data)
-        }else{
-          setUser(null)
+        if(controller.signal.aborted) return
+        if(response.status===401){
+          setCurrentUser(null)
+          return
         }
-      } catch (error) {
-        console.log(error,"Error Found at fteching in Current Details")
+        if(!response.ok) throw new Error("Session check failed")
+
+        const data=await response.json()
+        if(!data.data?._id) throw new Error("Invalid session response")
+        if(!controller.signal.aborted) setCurrentUser(data.data)
+      } catch {
+        if(!controller.signal.aborted) setSessionError(true)
       }finally{
-        setLoading(false)
+        if(!controller.signal.aborted) setLoading(false)
       }
     }
 
     checkUser()
-  },[])
+    return ()=>controller.abort()
+  },[retryCount])
 
 
 
@@ -40,7 +63,9 @@ export function AuthProvider({children}) {
       value={{
        user,
        setUser,
-       loading
+       loading,
+       sessionError,
+       retrySession
       }}
     >
       {children}

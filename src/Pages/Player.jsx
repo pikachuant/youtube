@@ -110,7 +110,8 @@ function Player() {
   const [descExpanded, setDescExpanded] = useState(false);
 
   const { videoId } = useParams();
-  const { user } = useAuth();
+  const { user, loading: sessionLoading, sessionError } = useAuth();
+  const sessionUnavailable = !user && (sessionLoading || sessionError);
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -327,11 +328,10 @@ function Player() {
             {/* Seek bar */}
             <div className="player-seekbar-row">
               <div className="player-seekbar-track">
-                <div className="player-seekbar-fill" style={{ width: `${progress}%` }}>
-                  <div className="player-seekbar-thumb" />
-                </div>
+                <progress className="player-seekbar-fill" value={progress} max="100" aria-hidden="true" />
                 <input
                   className="player-seekbar-input"
+                  aria-label="Seek video"
                   type="range"
                   min="0"
                   max={duration || 0}
@@ -345,19 +345,20 @@ function Player() {
             {/* Controls bar */}
             <div className="player-controls-bar">
               <div className="player-controls-left">
-                <button className="player-ctrl-btn" onClick={togglePlay}>
+                <button className="player-ctrl-btn" aria-label={isplaying ? "Pause video" : "Play video"} onClick={togglePlay}>
                   {isplaying ? <IconPause /> : <IconPlay />}
                 </button>
                 <div className="player-volume-group">
-                  <button className="player-ctrl-btn" onClick={muteControl}>
+                  <button className="player-ctrl-btn" aria-label={ismute ? "Unmute" : "Mute"} onClick={muteControl}>
                     <VolumeIcon />
                   </button>
                   <div className="player-volume-slider-wrap">
                     <div className="player-volume-track">
-                      <div className="player-volume-fill" style={{ width: `${(ismute ? 0 : volume) * 100}%` }} />
+                      <progress className="player-volume-fill" value={ismute ? 0 : volume} max="1" aria-hidden="true" />
                     </div>
                     <input
                       className="player-volume-input"
+                      aria-label="Volume"
                       type="range"
                       min="0"
                       max="1"
@@ -426,7 +427,7 @@ function Player() {
                     </div>
                   )}
                 </div>
-                <button onClick={toggleFullscreen}>
+                <button className="player-ctrl-btn" aria-label="Toggle fullscreen" onClick={toggleFullscreen}>
                   <IconFullscreen />
                 </button>
               </div>
@@ -483,6 +484,7 @@ function Player() {
             ) : (
               <button
                 className="player-subscribe-btn"
+                disabled={sessionUnavailable}
                 onClick={() =>
                   navigate("/login", {
                     state: { from: location.pathname + location.search },
@@ -495,7 +497,7 @@ function Player() {
           </div>
 
           <div>
-            <button className={`player-like-btn${isliked ? " liked" : ""}`} onClick={likesControlForVideo} disabled={loading}>
+            <button className={`player-like-btn${isliked ? " liked" : ""}`} onClick={likesControlForVideo} disabled={loading || sessionUnavailable}>
               <IconThumbUp filled={isliked} />
               <span>{formatNum(video?.totalLikes)}</span>
             </button>

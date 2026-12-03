@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../Context/Authcontext.jsx";
 import streamtalk from "../picture/streamtalk.png";
@@ -9,7 +9,7 @@ import { Plus } from "lucide-react";
 function Navbar({ sidebarOpen, setopenSidebar }) {
   const navigate = useNavigate();
   const location = useLocation();
-  const { user, loading,setUser} = useAuth();
+  const { user, setUser, loading, sessionError, retrySession } = useAuth();
   const [search, setSearch] = useState("");
   const [open, setOpen] = useState(false);
 
@@ -17,10 +17,10 @@ function Navbar({ sidebarOpen, setopenSidebar }) {
     if (!search.trim()) {
       return;
     }
-    if (location.pathname == "/tweet") {
+    if (location.pathname.startsWith("/tweet")) {
       navigate(`/tweet/search?q=${encodeURIComponent(search.trim())}`);
     }
-    if (location.pathname == "/youtube") {
+    else {
       navigate(`/youtube/search?q=${encodeURIComponent(search.trim())}`);
     }
   };
@@ -47,24 +47,31 @@ function Navbar({ sidebarOpen, setopenSidebar }) {
       <button
         className="navbar-hamburger"
         onClick={() => setopenSidebar(!sidebarOpen)}
+        aria-label={sidebarOpen ? "Close navigation" : "Open navigation"}
+        aria-expanded={sidebarOpen}
+        aria-controls="main-sidebar"
       >
         ☰
       </button>
-      <div className="navbar-brand">
-        <img src={streamtalk} alt="Tweet Logo" />
-      </div>
+      <Link className="navbar-brand" to="/youtube" aria-label="StreamTalk home">
+        <img src={streamtalk} alt="StreamTalk" />
+      </Link>
 
       {/* Search */}
-      <div className="navbar-search">
+      <form className="navbar-search" role="search" onSubmit={(event) => {
+        event.preventDefault();
+        searchButton();
+      }}>
         <input
           type="text"
           placeholder="Search..."
+          aria-label="Search videos or tweets"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
 
-        <button onClick={searchButton}>Search</button>
-      </div>
+        <button type="submit">Search</button>
+      </form>
 
       {user && (
         <button
@@ -81,20 +88,16 @@ function Navbar({ sidebarOpen, setopenSidebar }) {
         <div
           className="navbar-user"
           key={user._id}
-          style={{ position: "relative" }}
         >
-          <div
+          <button
+            className="navbar-user-trigger"
             onClick={() => setOpen(!open)}
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: "10px",
-              cursor: "pointer",
-            }}
+            aria-label="Account menu"
+            aria-expanded={open}
           >
             <img src={user.avatar} alt={user.fullName} />
             <p>{user.fullName}</p>
-          </div>
+          </button>
 
           {open && (
             <ul className="user-dropdown">
@@ -108,6 +111,16 @@ function Navbar({ sidebarOpen, setopenSidebar }) {
               </li>
             </ul>
           )}
+        </div>
+      ) : loading ? (
+        <div className="navbar-user" aria-hidden="true">
+          <span className="session-skeleton navbar-account-skeleton" />
+        </div>
+      ) : sessionError ? (
+        <div className="navbar-user">
+          <button type="button" className="navbar-user-trigger navbar-session-retry" onClick={retrySession}>
+            Retry sign-in check
+          </button>
         </div>
       ) : (
         <Link className="navbar-login-link" to="/login">

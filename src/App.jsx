@@ -8,6 +8,8 @@ import Search from "./Pages/Search";
 import Player from "./Pages/Player";
 import Upload from "./Pages/Upload";
 import CreateTweet from "./Pages/CreateTweet";
+import Showtweet from "./Pages/Showtweet";
+import Profile from "./Pages/Profile";
 
 function App() {
   return (
@@ -28,6 +30,10 @@ function App() {
 
       <Route path="/youtube/upload" element={<Upload />} />
       <Route path="/tweet/create" element={<CreateTweet />} />
+      
+      <Route path="/:username/:tweetId" element={<Showtweet />} />
+
+      <Route path="/profile" element={<Profile />} />
       
       </Route>
     

@@ -1,5 +1,6 @@
-import React, { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Reply from "./Reply";
+import CommentInput from "./CommentInput";
 
 function Comment({
   commentId,
@@ -20,7 +21,6 @@ function Comment({
   const [draft, setDraft] = useState(data?.comment ?? "");
 
   const [replyId, setReplyId] = useState("");
-  const [replyInput, setReplyInput] = useState("");
 
   const [showReplies, setShowReplies] = useState(false);
   const lastRef = useRef(null);
@@ -174,37 +174,16 @@ function Comment({
             </>
           )}
 
-          {/* Inline reply input */}
           {replyId === commentId && (
-            <div className="cmt-reply-form">
-              <textarea
-                className="cmt-reply-textarea"
-                value={replyInput}
-                placeholder="Add a reply…"
-                onChange={(e) => setReplyInput(e.target.value)}
-              />
-              <div className="cmt-edit-actions">
-                <button
-                  className="cmt-act-btn cmt-act-btn--cancel"
-                  onClick={() => {
-                    setReplyId("");
-                    setReplyInput("");
-                  }}
-                >
-                  Cancel
-                </button>
-                <button
-                  className="cmt-act-btn cmt-act-btn--save"
-                  onClick={async () => {
-                    await onReply(commentId, replyInput);
-                    setReplyInput("");
-                    setReplyId("");
-                  }}
-                >
-                  Reply
-                </button>
-              </div>
-            </div>
+            <CommentInput
+              parentId={commentId}
+              onReply={onReply}
+              onCancel={() => setReplyId("")}
+              onSuccess={() => {
+                setReplyId("");
+                setShowReplies(true);
+              }}
+            />
           )}
 
           {/* Show replies toggle */}
@@ -231,6 +210,8 @@ function Comment({
             </button>
           )}
 
+        </div>
+
           {showReplies && (
             <div className="cmt-replies-indent">
               <Reply
@@ -249,7 +230,6 @@ function Comment({
               />
             </div>
           )}
-        </div>
       </div>
 
       {isLast && <div ref={lastRef} />}

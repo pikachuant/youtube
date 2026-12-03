@@ -42,16 +42,22 @@ function CreateTweet() {
   }
 
   return (
-    <>
-      <input
-        type="text"
-        placeholder="Enter Tweet Context Here"
+    <section className="compose-page">
+      <h1>Create a tweet</h1>
+      <p className="compose-intro">Share an update with your community.</p>
+      <label className="compose-label" htmlFor="tweet-content">Your tweet</label>
+      <textarea
+        id="tweet-content"
+        className="tweet-textarea compose-textarea"
+        placeholder="What’s on your mind?"
         onChange={(e) => setTweet(e.target.value)}
         value={tweet}
       />
-      <button onClick={tweetHandler}>Tweet</button>
-      {error && <p>{error}</p>}
-    </>
+      <button className="tweet-save-btn compose-submit" onClick={tweetHandler} disabled={loading}>
+        {loading ? "Posting..." : "Post tweet"}
+      </button>
+      {error && <p className="tweet-error" role="alert">{error}</p>}
+    </section>
   );
 }
 

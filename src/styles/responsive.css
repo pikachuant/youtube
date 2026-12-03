@@ -1,0 +1,81 @@
+/* Layout breakpoints are centralized here, after component styles. */
+@media (max-width: 1100px) {
+  .navbar { gap: 10px; }
+  .navbar-user p { display: none; }
+  .video-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); }
+}
+
+@media (max-width: 768px) {
+  :root { --nav-height: 116px; }
+  .navbar { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto auto; grid-template-rows: 52px 44px; gap: 4px 8px; padding: 6px max(12px, env(safe-area-inset-right)) 10px max(12px, env(safe-area-inset-left)); }
+  .navbar-hamburger { grid-column: 1; grid-row: 1; }
+  .navbar-brand { grid-column: 2; grid-row: 1; min-width: 0; }
+  .navbar-brand img { width: 120px; max-width: 100%; }
+  .navbar-search { grid-column: 1 / -1; grid-row: 2; width: 100%; max-width: none; margin: 0; }
+  .navbar-search input { font-size: 16px; padding: 0 14px; }
+  .navbar-search button { padding: 0 18px; }
+  .navbar-create-btn { grid-column: 3; grid-row: 1; width: 44px; padding: 0; justify-content: center; }
+  .navbar-create-btn span { display: none; }
+  .navbar-user, .navbar-login-link { grid-column: 4; grid-row: 1; margin: 0; }
+  .navbar-user-trigger { justify-content: center; width: 44px; }
+  .navbar-user img { width: 34px; height: 34px; }
+  .navbar-login-link { padding: 8px 12px; font-size: 13px; }
+  .layout-main, .layout-main--open, .layout-main--mini { margin-left: 0; padding: 20px max(16px, env(safe-area-inset-right)) calc(32px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
+  .sidebar { z-index: 90; width: min(280px, 85vw); transition: transform .22s ease, visibility .22s; padding-bottom: env(safe-area-inset-bottom); }
+  .sidebar--mini { transform: translateX(-100%); visibility: hidden; pointer-events: none; }
+  .sidebar--open { transform: translateX(0); visibility: visible; }
+  .sidebar-overlay { display: block; top: var(--nav-height); z-index: 80; }
+  body.navigation-open { overflow: hidden; }
+  .video-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 16px; }
+  .player-title { font-size: 20px; }
+  .player-meta-row { align-items: flex-start; }
+  .player-actions { width: 100%; }
+  .player-ctrl-btn { width: 44px; height: 44px; }
+  .player-volume-slider-wrap { width: 48px; }
+  .player-controls-wrap { opacity: 1; }
+  .upload-file-field { gap: 12px; padding: 16px; }
+}
+
+@media (max-width: 600px) {
+  .video-grid { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .video-info { padding-top: 12px; }
+  .video-info-text h3 { font-size: 16px; }
+  .video-info-avatar { width: 38px; height: 38px; }
+  .tweet-card { padding: 18px 16px; }
+  .tweet-detail { padding: 18px 14px; }
+  .search-result-card { flex-direction: column; gap: 12px; padding: 10px; }
+  .search-thumb-wrap { width: 100%; }
+  .search-result-info { padding: 2px 4px 6px; }
+  .upload-card { padding: 24px 18px; }
+  .upload-file-field { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 10px; padding: 14px; }
+  .upload-file-action { grid-column: 2; justify-self: start; }
+  .upload-file-icon { width: 40px; height: 40px; }
+  .player-controls-wrap { padding: 18px 6px 4px; }
+  .player-controls-bar { padding: 0; }
+  .player-volume-slider-wrap { display: none; }
+  .player-time { font-size: 11px; margin-left: 2px; font-variant-numeric: tabular-nums; }
+  .player-controls-left, .player-controls-right { gap: 0; }
+  .player-settings-menu { min-width: 180px; }
+  .player-speed-menu { max-height: min(180px, 36dvh, calc(56.25vw - 82px)); }
+  .player-settings-item { min-height: 40px; padding: 8px 12px; }
+  .player-meta-row { padding: 14px 0; }
+  .player-actions { gap: 8px; }
+  .player-actions button { min-height: 44px; }
+  .cmt-item { --comment-avatar-size: 32px; --comment-row-padding: 14px; --comment-column-gap: 8px; padding: var(--comment-row-padding) 0; }
+  .cmt-item--reply { --comment-avatar-size: 26px; }
+  .cmt-replies-indent { --thread-offset: 25px; }
+  .cmt-item--reply > .cmt-replies-indent { --thread-offset: 22px; }
+  .cmt-actions { gap: 0; }
+  .cmt-act-btn, .cmt-like-btn, .cmt-reply-btn { padding-inline: 9px; }
+  .auth-page { padding: 24px 16px; }
+}
+
+@media (hover: none), (pointer: coarse) {
+  .player-controls-wrap { opacity: 1; }
+  .cmt-actions { opacity: 1; }
+  .video-card:hover .video-thumbnail-wrapper img { transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}

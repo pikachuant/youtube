@@ -1,0 +1,189 @@
+/*    TWEET PAGE
+──────────────────────────────────────────────── */
+.tweet-page {
+  max-width: 640px;
+  margin: 0 auto;
+  animation: pageEnter 0.3s ease both;
+}
+
+@keyframes pageEnter {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Each tweet card slides in when it appears */
+.tweet-card {
+  animation: cardEnter 0.25s ease both;
+}
+@keyframes cardEnter {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0);   }
+}
+
+/* Skeleton also fades in immediately */
+.tweet-skeleton {
+  animation: pageEnter 0.25s ease both;
+}
+
+
+.tweet-error {
+  background: rgba(255,0,0,0.1);
+  border: 1px solid rgba(255,0,0,0.3);
+  color: #ff6b6b;
+  padding: 12px 16px;
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  margin-bottom: 20px;
+}
+
+.tweet-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.tweet-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 18px 20px;
+  transition: var(--transition);
+}
+.tweet-card:hover {
+  border-color: var(--border-light);
+  background: #252525;
+}
+
+.tweet-content {
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--text-primary);
+  margin-bottom: 10px;
+}
+
+.tweet-edit-btn {
+  background: none;
+  border: 1px solid var(--border-light);
+  color: var(--text-secondary);
+  padding: 5px 14px;
+  border-radius: var(--radius-full);
+  font-size: 13px;
+  cursor: pointer;
+  transition: var(--transition);
+}
+.tweet-edit-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.tweet-edit-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 12px;
+  border-top: 1px solid var(--border);
+  padding-top: 14px;
+}
+
+.tweet-textarea {
+  width: 100%;
+  min-height: 90px;
+  padding: 12px 14px;
+  background: var(--bg-input);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  font-size: 14px;
+  font-family: inherit;
+  resize: vertical;
+  outline: none;
+  transition: var(--transition);
+}
+.tweet-textarea:focus {
+  border-color: var(--accent);
+}
+
+.tweet-save-btn {
+  align-self: flex-end;
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  padding: 8px 22px;
+  border-radius: var(--radius-full);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition);
+}
+.tweet-save-btn:hover {
+  background: var(--accent-hover);
+  transform: translateY(-1px);
+}
+
+.tweet-no-more {
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 13px;
+  padding: 24px 0;
+}
+
+/* ── Tweet skeleton shimmer ── */
+.tweet-skeleton {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 20px 20px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.tweet-skeleton-line {
+  height: 13px;
+  border-radius: 6px;
+  background: linear-gradient(
+    90deg,
+    var(--bg-card) 25%,
+    var(--bg-hover) 50%,
+    var(--bg-card) 75%
+  );
+  background-size: 600px 100%;
+  animation: shimmer 1.4s infinite;
+}
+.tweet-skeleton-line--long  { width: 90%; }
+.tweet-skeleton-line--mid   { width: 70%; }
+.tweet-skeleton-line--short { width: 45%; }
+
+
+.tweet-card { padding: 22px; background: var(--bg-secondary); }
+.tweet-content { white-space: pre-wrap; overflow-wrap: anywhere; margin: 16px 0; }
+.tweet-author { display: grid; grid-template-columns: 44px minmax(0, 1fr); column-gap: 12px; align-items: center; margin-bottom: 16px; }
+.tweet-author img { grid-row: span 2; width: 44px; height: 44px; object-fit: cover; border-radius: 50%; background: var(--bg-card); }
+.tweet-author p { min-width: 0; font-size: 14px; }
+.tweet-author p:first-of-type { font-weight: 700; }
+.tweet-author p:last-of-type { color: var(--text-secondary); font-size: 13px; }
+.tweet-action-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; margin: 0 8px 8px 0; padding: 8px 16px; border: 1px solid var(--border); border-radius: var(--radius-full); color: var(--text-secondary); background: var(--bg-card); font-size: 13px; }
+.tweet-action-btn:hover, .tweet-action-btn.liked { color: var(--accent); border-color: var(--accent); background: var(--accent-soft); }
+.tweet-owner-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.tweet-edit-btn, .tweet-save-btn { min-height: 44px; }
+.tweet-textarea { font-size: 16px; border-radius: 10px; }
+.tweet-detail { width: 100%; padding: clamp(16px, 3vw, 28px); background: var(--bg-secondary); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+.compose-page { display: flex; flex-direction: column; gap: 18px; width: min(100%, 640px); margin: 12px auto; padding: clamp(20px, 4vw, 32px); border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--bg-secondary); }
+.compose-page h1 { font-size: clamp(24px, 4vw, 30px); font-weight: 700; }
+.compose-intro, .reply-context { color: var(--text-secondary); font-size: 14px; }
+.compose-label { font-size: 14px; font-weight: 600; }
+.compose-textarea { min-height: 180px; }
+.compose-submit { padding: 10px 24px; }
+.reply-dialog { width: min(560px, calc(100% - 24px)); max-height: calc(100dvh - 32px); margin: auto; padding: 0; overflow: auto; border: 1px solid var(--border-light); border-radius: var(--radius-lg); background: var(--bg-secondary); color: var(--text-primary); box-shadow: 0 24px 80px rgb(0 0 0 / 50%); }
+.reply-dialog::backdrop { background: rgb(0 0 0 / 75%); backdrop-filter: blur(4px); }
+.reply-dialog-content { display: flex; flex-direction: column; gap: 16px; padding: clamp(18px, 4vw, 28px); }
+.reply-dialog-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.reply-dialog-header h2 { font-size: 18px; font-weight: 700; }
+body:has(.reply-dialog[open]) { overflow: hidden; }

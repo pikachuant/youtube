@@ -1,4 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
+import Commentmodal from "../components/commentsection/Commentmodal";
+import { Link } from "react-router-dom";
 
 /* ── Skeleton card shown during initial load ── */
 function TweetSkeleton() {
@@ -34,7 +36,7 @@ function Tweet() {
   const [loading, setLoading] = useState(false);
   const [initialLoading, setInitialLoading] = useState(true); // NEW
   const loadMoreRef = useRef(null);
-
+  const [replyingTo, setReplyingTo] = useState(null);
 
   useEffect(() => {
     const checkTweet = async function () {
@@ -64,6 +66,45 @@ function Tweet() {
 
     checkTweet();
   }, []);
+
+  const handleLike = async function (id) {
+    if (loading) return;
+    try {
+      setLoading(true);
+      const res = await fetch(
+        `https://antonpklive.online/v1/api/user/user/like`,
+        {
+          method: "POST",
+          credentials: "include",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            id,
+            targetType: "Tweet",
+          }),
+        },
+      );
+      const data = await res.json();
+      if (data.success) {
+        setTweet((prevTweets) =>
+          prevTweets.map((t) =>
+            t._id === id
+              ? {
+                  ...t,
+                  totalLikes: t.isLiked ? t.totalLikes - 1 : t.totalLikes + 1,
+                  isLiked: !t.isLiked,
+                }
+              : t,
+          ),
+        );
+      }
+    } catch (error) {
+      setError(error.message);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const fetchTweet = useCallback(
     async function () {
@@ -117,9 +158,9 @@ function Tweet() {
   }, [fetchTweet]);
 
   const EditTweet = async function () {
-    if(loading) return 
+    if (loading) return;
     try {
-      setLoading(true)
+      setLoading(true);
       const response = await fetch(
         `https://antonpklive.online/v1/api/user/tweet/${editingTweetId}/edit-tweet`,
         {
@@ -153,57 +194,68 @@ function Tweet() {
       }
     } catch (error) {
       setError(error.message);
-    }finally{
-        setLoading(false)
+    } finally {
+      setLoading(false);
     }
   };
 
-  const DeleteTweet=async function (deleteId) {
-    if(loading) return 
+  const DeleteTweet = async function (deleteId) {
+    if (loading) return;
     try {
-        setLoading(true)
-        const response = await fetch(
-            `https://antonpklive.online/v1/api/user/user/tweet/delete/${deleteId}`,
-            {
-              method: "DELETE",
-              credentials: "include"
-            },
-          );
-          const data = await response.json();
-          if(!response.ok){
-            setError(response.message)
-            return
-          }
-        if (data.success){
-            setTweet(prev=>{
-                return prev.filter(t=>t._id!=deleteId)
-                
-            })
-        }
-
+      setLoading(true);
+      const response = await fetch(
+        `https://antonpklive.online/v1/api/user/user/tweet/delete/${deleteId}`,
+        {
+          method: "DELETE",
+          credentials: "include",
+        },
+      );
+      const data = await response.json();
+      if (!response.ok) {
+        setError(response.message);
+        return;
+      }
+      if (data.success) {
+        setTweet((prev) => {
+          return prev.filter((t) => t._id != deleteId);
+        });
+      }
     } catch (error) {
-        setError(error.message)
-    }finally{
-        setLoading(false)
+      setError(error.message);
+    } finally {
+      setLoading(false);
     }
-    
-  }
+  };
 
   return (
     <>
       {error && <p className="tweet-error">{error}</p>}
       <div className="tweet-page">
         <div className="tweet-list">
-          {/* ── Initial skeleton ── */}
           {initialLoading
             ? Array.from({ length: 5 }).map((_, i) => <TweetSkeleton key={i} />)
             : tweet.map((tweets) => (
                 <div className="tweet-card" key={tweets._id} id={tweets._id}>
-                  <h3 className="tweet-content">{tweets.content}</h3>
-                  <button>{tweets.totalComment}Comments</button>
-                  <button>{tweets.totalLikes}Likes</button>
+                  <div className="tweet-author" id={tweets.tweetBy._id}>
+                    <img src={tweets.tweetBy.avatar} alt={tweets.tweetBy.username} />
+                    <p>@{tweets.tweetBy.username}</p>
+                    <p>{tweets.tweetBy.fullName}</p>
+                  </div>
+                  <Link
+                    to={`/${tweets.tweetBy.username}/${tweets._id}`}
+                    state={{ tweet: tweets }}
+                    key={tweets._id}
+                  >
+                    <h3 className="tweet-content">{tweets.content}</h3>
+                  </Link>
+                  <button className="tweet-action-btn" onClick={() => setReplyingTo(tweets._id)}>
+                    {tweets.totalComment}Comments
+                  </button>
+                  <button className={`tweet-action-btn${tweets.isLiked ? ' liked' : ''}`} onClick={() => handleLike(tweets._id)}>
+                    {tweets.totalLikes}Likes
+                  </button>
                   {tweets.isEditable && (
-                    <div>
+                    <div className="tweet-owner-actions">
                       <button
                         className="tweet-edit-btn"
                         onClick={() => {
@@ -217,7 +269,7 @@ function Tweet() {
                       <button
                         className="tweet-edit-btn"
                         onClick={() => {
-                          DeleteTweet(tweets._id)
+                          DeleteTweet(tweets._id);
                         }}
                       >
                         Delete
@@ -236,6 +288,26 @@ function Tweet() {
                         Save
                       </button>
                     </div>
+                  )}
+
+                  {replyingTo === tweets._id && (
+                    <Commentmodal
+                      tweets={tweets}
+                      onClose={() => setReplyingTo(null)}
+                      onSuccess={() => {
+                        setTweet((prev) =>
+                          prev.map((t) =>
+                            t._id === replyingTo
+                              ? {
+                                  ...t,
+                                  totalComment: (t.totalComment || 0) + 1,
+                                }
+                              : t,
+                          ),
+                        );
+                        setReplyingTo(null);
+                      }}
+                    />
                   )}
                 </div>
               ))}

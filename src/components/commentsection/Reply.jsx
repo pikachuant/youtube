@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from "react";
-import Comment from "./Comment";
+import { useEffect, useState } from "react";
+import CommentInput from "./CommentInput";
 
 function Reply({
   CommentId,
@@ -19,7 +19,6 @@ function Reply({
 }) {
   const [draft, setDraft] = useState("");
   const [replyId, setReplyId] = useState("");
-  const [replyInput, setReplyInput] = useState("");
   const [hideReply, setHideReply] = useState(false);
   const flag=true
 
@@ -44,14 +43,6 @@ function Reply({
     const days = Math.floor(hours / 24);
     return `${days}d ago`;
   }
-
-  const replyonReply = async function (id) {
-    if (replyonReplyId) {
-      await onReply(replyonReplyId, replyInput,isReplyToReply);
-    } else {
-      await onReply(id, replyInput);
-    }
-  };
 
   return (
     <>
@@ -194,38 +185,18 @@ function Reply({
                   </>
                 )}
 
-                {/* Inline reply textarea */}
                 {replyId === id && (
-                  <div className="cmt-reply-form">
-                    <textarea
-                      className="cmt-reply-textarea"
-                      value={replyInput}
-                      placeholder="Add a reply…"
-                      onChange={(e) => setReplyInput(e.target.value)}
-                    />
-                    <div className="cmt-edit-actions">
-                      <button
-                        className="cmt-act-btn cmt-act-btn--cancel"
-                        onClick={() => {
-                          setReplyId("");
-                          setReplyInput("");
-                        }}
-                      >
-                        Cancel
-                      </button>
-                      <button
-                        className="cmt-act-btn cmt-act-btn--save"
-                        onClick={async () => {
-                          await replyonReply(id);
-                          setReplyInput("");
-                          setReplyId("");
-                        }}
-                      >
-                        Reply
-                      </button>
-                    </div>
-                  </div>
+                  <CommentInput
+                    // Third-level replies share their second-level parent.
+                    parentId={replyonReplyId || id}
+                    isReplyToReply={isReplyToReply}
+                    onReply={onReply}
+                    onCancel={() => setReplyId("")}
+                    onSuccess={() => setReplyId("")}
+                  />
                 )}
+
+              </div>
 
                 {/* Nested sub-replies */}
                 {commentMap[id].totalReplies > 0 && (
@@ -242,13 +213,12 @@ function Reply({
                       editCommentId={editCommentId}
                       setEditCommentId={setEditCommentId}
                       setOriginalComment={setOriginalComment}
-                      replyonReplyId={id}
+                      replyonReplyId={replyonReplyId || id}
                       isReplyToReply={flag}
                       commentRef={commentRef}
                     />
                   </div>
                 )}
-              </div>
             </div>
           ))}
 
@@ -257,7 +227,7 @@ function Reply({
             (page.hasMore ? (
               <button
                 className="cmt-show-replies-btn"
-                onClick={() => onFindReplies(CommentId, page.cursor)}
+                onClick={() => onFindReplies(CommentId, page.cursor, isReplyToReply)}
               >
                 <svg
                   width="12"

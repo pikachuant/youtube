@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState, useRef } from "react";
+import { useCallback, useEffect, useState, useRef } from "react";
 import Comment from "./Comment";
 import { useAuth } from "../../Context/Authcontext.jsx";
 import CommentInput from "./CommentInput.jsx";
@@ -8,6 +8,7 @@ function Commentsection({ targetId, targetType }) {
   const [loading, setLoading] = useState(false);
 
   const { user } = useAuth();
+  const postingRef = useRef(false);
 
   //Fetch Comment
   // const [shwComment,setShowComment]=useState([])
@@ -15,7 +16,6 @@ function Commentsection({ targetId, targetType }) {
   const [cursor, setCursor] = useState();
 
   //Do Comment
-  const [comment, setComment] = useState("");
 
   //Edit Comment
   const [editCommentId, setEditCommentId] = useState(null);
@@ -71,44 +71,7 @@ function Commentsection({ targetId, targetType }) {
       }
     };
     fetchComment();
-  }, [targetId]);
-
-  // const doComment = async () => {
-  //   if (!comment.trim() || loading) return;
-  //   try {
-  //     setLoading(true);
-  //     const res = await fetch(
-  //       "https://antonpklive.online/v1/api/user/user/comment",
-  //       {
-  //         method: "POST",
-  //         credentials: "include",
-  //         headers: { "Content-Type": "application/json" },
-  //         body: JSON.stringify({
-  //           comment: comment.trim(),
-  //           targetId,
-  //           targetType
-  //         }),
-  //       },
-  //     );
-  //     const data = await res.json();
-  //     if (!data.success) {
-  //       setError(data.message);
-  //       return;
-  //     }
-  //     setCommentMap(prev=>(
-  //       {
-  //        ...prev,
-  //        [data.data._id]:{...data.data,replyIds:[]},
-  //       }
-  //     ))
-  //     setRootId(prev=>[data.data._id,...prev])
-  //     setComment("");
-  //   } catch (e) {
-  //     setError(e.message);
-  //   } finally {
-  //     setLoading(false);
-  //   }
-  // };
+  }, [targetId, targetType]);
 
   const saveEditComment = async (editComment) => {
     if (!editComment.trim() || loading) {
@@ -365,17 +328,17 @@ function Commentsection({ targetId, targetType }) {
     isReplyToReply,
   ) {
     if (!replycomment?.trim()) {
-      setError("Please Give A reply To Do reply || the parentId is null");
-      return;
+      return { success: false, message: "Write a comment before posting." };
     }
 
-    if (!user._id) {
-      setError("Please Signin to Do reply");
-      return;
+    if (!user?._id) {
+      return { success: false, message: "Please sign in to post a comment or reply." };
     }
+
+    if (postingRef.current) return { success: false, message: "A comment is already being posted. Please wait." };
 
     const body = {
-      comment: replycomment,
+      comment: replycomment.trim(),
       parentId: parentId || null,
     };
 
@@ -385,6 +348,7 @@ function Commentsection({ targetId, targetType }) {
     }
 
     try {
+      postingRef.current = true;
       setLoading(true);
       const response = await fetch(
         `https://antonpklive.online/v1/api/user/user/comment`,
@@ -398,9 +362,14 @@ function Commentsection({ targetId, targetType }) {
         },
       );
       const data = await response.json();
-      if (!data.success) {
-        setError(data.message);
-        return;
+      if (!response.ok || !data.success || !data.data?._id) {
+        return {
+          success: false,
+          requiresSignIn: response.status === 401,
+          message: response.status === 401
+            ? "Your session has expired. Please sign in again to post."
+            : data.message || "Could not post your comment. Please try again.",
+        };
       }
 
       setCommentMap((prev) => {
@@ -409,6 +378,9 @@ function Commentsection({ targetId, targetType }) {
         // Add the new root comment or reply
         newMap[data.data._id] = {
           ...data.data,
+          comment: data.data.comment ?? body.comment,
+          totalLikes: data.data.totalLikes ?? 0,
+          totalReplies: data.data.totalReplies ?? 0,
           isEditable: true,
           isLiked: false,
           owner: {
@@ -436,9 +408,11 @@ function Commentsection({ targetId, targetType }) {
       if (!parentId) {
         setRootId((prev) => [data.data._id, ...prev]);
       }
+      return { success: true };
     } catch (error) {
-      setError(error.message);
+      return { success: false, message: error.message || "Could not post. Please try again." };
     } finally {
+      postingRef.current = false;
       setLoading(false);
     }
   };
@@ -446,6 +420,7 @@ function Commentsection({ targetId, targetType }) {
   return (
     <>
       <CommentInput onReply={submitComment} />
+      {error && <p className="ci-error" role="alert">{error}</p>}
 
       <div className="cmt-list">
         {rootId.map((id, index) => (
